@@ -1,4 +1,4 @@
-// Kanopi Eksplorer: soal terasa sebagai pos petualangan yang jelas, suportif, dan mudah dipindai.
+// Kanopi Eksplorer: setiap pos menghadirkan tantangan baru yang aman, bervariasi, dan sesuai bilangan cacah hingga 100.000.
 
 export type QuestionKind =
   | "Penjumlahan"
@@ -14,133 +14,201 @@ export type Question = {
   options: number[];
   answer: number;
   explanation: string;
+  difficulty: string;
 };
 
-export const QUESTIONS: Question[] = [
-  {
-    id: "add-1",
-    kind: "Penjumlahan",
-    prompt: "48.750 + 21.325 = …",
-    options: [70_075, 69_075, 71_075, 70_175],
-    answer: 70_075,
-    explanation: "48.750 + 21.325 = 70.075.",
-  },
-  {
-    id: "sub-1",
-    kind: "Pengurangan",
-    prompt: "90.000 − 27.645 = …",
-    options: [62_355, 63_355, 62_455, 61_355],
-    answer: 62_355,
-    explanation: "90.000 − 27.645 = 62.355.",
-  },
-  {
-    id: "mul-1",
-    kind: "Perkalian",
-    prompt: "125 × 48 = …",
-    options: [6_000, 5_800, 6_250, 6_400],
-    answer: 6_000,
-    explanation: "125 × 48 = 125 × (50 − 2) = 6.250 − 250 = 6.000.",
-  },
-  {
-    id: "div-1",
-    kind: "Pembagian",
-    prompt: "84.000 ÷ 12 = …",
-    options: [7_000, 6_000, 7_200, 7_500],
-    answer: 7_000,
-    explanation: "84.000 dibagi 12 sama dengan 7.000.",
-  },
-  {
-    id: "story-1",
-    kind: "Soal cerita",
-    prompt:
-      "Perpustakaan menerima 36.750 buku pada bulan Januari dan 28.425 buku pada bulan Februari. Berapa buku yang diterima seluruhnya?",
-    options: [65_175, 64_175, 66_175, 65_075],
-    answer: 65_175,
-    explanation: "Jumlahkan buku dari kedua bulan: 36.750 + 28.425 = 65.175.",
-  },
-  {
-    id: "add-2",
-    kind: "Penjumlahan",
-    prompt: "19.875 + 45.620 = …",
-    options: [65_495, 64_495, 65_595, 66_495],
-    answer: 65_495,
-    explanation: "19.875 + 45.620 = 65.495.",
-  },
-  {
-    id: "sub-2",
-    kind: "Pengurangan",
-    prompt: "75.000 − 18.976 = …",
-    options: [56_024, 57_024, 56_124, 55_024],
-    answer: 56_024,
-    explanation: "75.000 − 18.976 = 56.024.",
-  },
-  {
-    id: "mul-2",
-    kind: "Perkalian",
-    prompt: "240 × 35 = …",
-    options: [8_400, 7_200, 8_500, 9_400],
-    answer: 8_400,
-    explanation: "240 × 35 = 240 × (30 + 5) = 7.200 + 1.200 = 8.400.",
-  },
-  {
-    id: "div-2",
-    kind: "Pembagian",
-    prompt: "96.000 ÷ 24 = …",
-    options: [4_000, 3_000, 4_200, 3_800],
-    answer: 4_000,
-    explanation: "96.000 dibagi 24 sama dengan 4.000.",
-  },
-  {
-    id: "story-2",
-    kind: "Soal cerita",
-    prompt:
-      "Sebanyak 72.000 bibit dibagikan merata ke 18 kelompok tani. Setiap kelompok menerima berapa bibit?",
-    options: [4_000, 3_600, 4_500, 5_000],
-    answer: 4_000,
-    explanation: "Karena dibagikan merata, hitung 72.000 ÷ 18 = 4.000.",
-  },
-  {
-    id: "add-3",
-    kind: "Penjumlahan",
-    prompt: "53.406 + 16.594 = …",
-    options: [70_000, 69_000, 70_100, 71_000],
-    answer: 70_000,
-    explanation: "53.406 + 16.594 tepat menjadi 70.000.",
-  },
-  {
-    id: "sub-3",
-    kind: "Pengurangan",
-    prompt: "100.000 − 46.728 = …",
-    options: [53_272, 54_272, 53_372, 52_272],
-    answer: 53_272,
-    explanation: "100.000 − 46.728 = 53.272.",
-  },
-  {
-    id: "mul-3",
-    kind: "Perkalian",
-    prompt: "320 × 125 = …",
-    options: [40_000, 32_000, 42_000, 39_000],
-    answer: 40_000,
-    explanation: "320 × 125 = 32 × 125 × 10 = 4.000 × 10 = 40.000.",
-  },
-  {
-    id: "div-3",
-    kind: "Pembagian",
-    prompt: "63.000 ÷ 35 = …",
-    options: [1_800, 1_700, 1_900, 1_600],
-    answer: 1_800,
-    explanation: "63.000 ÷ 35 = 1.800 karena 35 × 1.800 = 63.000.",
-  },
-  {
-    id: "story-3",
-    kind: "Soal cerita",
-    prompt:
-      "Pada kegiatan daur ulang, sekolah mengumpulkan 15 kardus. Setiap kardus berisi 2.750 lembar kertas. Berapa lembar kertas yang terkumpul?",
-    options: [41_250, 40_250, 42_250, 39_250],
-    answer: 41_250,
-    explanation: "15 × 2.750 = 41.250 lembar kertas.",
-  },
-];
+type Random = () => number;
+type Operation = "add" | "subtract" | "multiply" | "divide" | "story";
+
+const MAX_NUMBER = 100_000;
+
+const randomInteger = (min: number, max: number, random: Random) => {
+  const safeMin = Math.ceil(Math.min(min, max));
+  const safeMax = Math.floor(Math.max(min, max));
+  return Math.floor(random() * (safeMax - safeMin + 1)) + safeMin;
+};
+
+const pick = <T,>(items: T[], random: Random) => items[Math.floor(random() * items.length)]!;
+
+const shuffle = <T,>(items: T[], random: Random) => {
+  const next = [...items];
+  for (let index = next.length - 1; index > 0; index -= 1) {
+    const replacementIndex = Math.floor(random() * (index + 1));
+    [next[index], next[replacementIndex]] = [next[replacementIndex]!, next[index]!];
+  }
+  return next;
+};
+
+const makeOptions = (answer: number, level: number, random: Random) => {
+  const values = new Set<number>([answer]);
+  const scale = Math.max(5, Math.round(answer * (0.045 + Math.min(level, 24) * 0.0035)));
+  const predictableOffsets = [-scale, scale, -scale * 2, scale * 2, -scale * 3, scale * 3];
+
+  predictableOffsets.forEach((offset) => {
+    if (values.size < 4) values.add(Math.max(0, answer + offset));
+  });
+
+  while (values.size < 4) {
+    values.add(Math.max(0, answer + randomInteger(-scale * 3, scale * 3, random)));
+  }
+
+  return shuffle(Array.from(values), random);
+};
+
+const getDifficulty = (level: number) => {
+  if (level < 5) return "Jalur tunas";
+  if (level < 12) return "Jalur dahan";
+  if (level < 25) return "Jalur kanopi";
+  return "Jalur penjelajah";
+};
+
+const makeQuestion = (
+  kind: QuestionKind,
+  prompt: string,
+  answer: number,
+  explanation: string,
+  level: number,
+  random: Random,
+): Question => ({
+  id: `q-${Date.now()}-${Math.floor(random() * 1_000_000)}`,
+  kind,
+  prompt,
+  answer,
+  options: makeOptions(answer, level, random),
+  explanation,
+  difficulty: getDifficulty(level),
+});
+
+const createAddition = (level: number, random: Random) => {
+  const maximum = Math.min(MAX_NUMBER, 16_000 + level * 5_000);
+  const first = randomInteger(850, Math.floor(maximum * 0.68), random);
+  const second = randomInteger(350, Math.max(350, maximum - first), random);
+  const answer = first + second;
+  return makeQuestion(
+    "Penjumlahan",
+    `${formatNumber(first)} + ${formatNumber(second)} = …`,
+    answer,
+    `Jumlahkan kedua bilangan: ${formatNumber(first)} + ${formatNumber(second)} = ${formatNumber(answer)}.`,
+    level,
+    random,
+  );
+};
+
+const createSubtraction = (level: number, random: Random) => {
+  const maximum = Math.min(MAX_NUMBER, 18_000 + level * 5_200);
+  const minimum = Math.min(8_000, Math.floor(maximum * 0.48));
+  const first = randomInteger(minimum, maximum, random);
+  const second = randomInteger(200, Math.max(200, first - 150), random);
+  const answer = first - second;
+  return makeQuestion(
+    "Pengurangan",
+    `${formatNumber(first)} − ${formatNumber(second)} = …`,
+    answer,
+    `Kurangkan ${formatNumber(second)} dari ${formatNumber(first)}. Hasilnya ${formatNumber(answer)}.`,
+    level,
+    random,
+  );
+};
+
+const createMultiplication = (level: number, random: Random) => {
+  const first = randomInteger(12, Math.min(480, 38 + level * 11), random);
+  const secondMaximum = Math.min(120, Math.floor(MAX_NUMBER / first));
+  const second = randomInteger(2, Math.max(2, secondMaximum), random);
+  const answer = first * second;
+  return makeQuestion(
+    "Perkalian",
+    `${formatNumber(first)} × ${formatNumber(second)} = …`,
+    answer,
+    `${formatNumber(first)} dikali ${formatNumber(second)} menghasilkan ${formatNumber(answer)}.`,
+    level,
+    random,
+  );
+};
+
+const createDivision = (level: number, random: Random) => {
+  const divisor = randomInteger(2, Math.min(120, 10 + level * 4), random);
+  const quotientMinimum = Math.min(120, 10 + level * 3);
+  const quotientMaximum = Math.min(15_000, Math.floor(MAX_NUMBER / divisor));
+  const quotient = randomInteger(quotientMinimum, quotientMaximum, random);
+  const dividend = divisor * quotient;
+  return makeQuestion(
+    "Pembagian",
+    `${formatNumber(dividend)} ÷ ${formatNumber(divisor)} = …`,
+    quotient,
+    `Karena ${formatNumber(divisor)} × ${formatNumber(quotient)} = ${formatNumber(dividend)}, hasil baginya adalah ${formatNumber(quotient)}.`,
+    level,
+    random,
+  );
+};
+
+const createStory = (level: number, random: Random) => {
+  const storyType = pick<Operation>(["add", "subtract", "multiply", "divide"], random);
+
+  if (storyType === "add") {
+    const first = randomInteger(1_500, Math.min(45_000, 7_000 + level * 2_100), random);
+    const second = randomInteger(900, Math.min(42_000, 6_500 + level * 1_900), random);
+    const answer = first + second;
+    return makeQuestion(
+      "Soal cerita",
+      `Raka mengumpulkan ${formatNumber(first)} daun kering untuk proyek daur ulang. Temannya menambahkan ${formatNumber(second)} daun. Berapa daun yang terkumpul?`,
+      answer,
+      `Gabungkan kedua kumpulan daun: ${formatNumber(first)} + ${formatNumber(second)} = ${formatNumber(answer)}.`,
+      level,
+      random,
+    );
+  }
+
+  if (storyType === "subtract") {
+    const stock = randomInteger(12_000, Math.min(MAX_NUMBER, 30_000 + level * 4_800), random);
+    const used = randomInteger(900, Math.max(900, stock - 500), random);
+    const answer = stock - used;
+    return makeQuestion(
+      "Soal cerita",
+      `Kebun sekolah memiliki ${formatNumber(stock)} bibit. Sebanyak ${formatNumber(used)} bibit ditanam hari ini. Berapa bibit yang masih tersedia?`,
+      answer,
+      `Hitung sisa bibit: ${formatNumber(stock)} − ${formatNumber(used)} = ${formatNumber(answer)}.`,
+      level,
+      random,
+    );
+  }
+
+  if (storyType === "multiply") {
+    const boxes = randomInteger(6, Math.min(70, 12 + level * 3), random);
+    const perBox = randomInteger(120, Math.min(1_200, 250 + level * 40), random);
+    const answer = boxes * perBox;
+    return makeQuestion(
+      "Soal cerita",
+      `Ada ${formatNumber(boxes)} kotak buah pengetahuan. Setiap kotak berisi ${formatNumber(perBox)} kartu angka. Berapa kartu angka seluruhnya?`,
+      answer,
+      `Kalikan banyak kotak dan isi tiap kotak: ${formatNumber(boxes)} × ${formatNumber(perBox)} = ${formatNumber(answer)}.`,
+      level,
+      random,
+    );
+  }
+
+  const groups = randomInteger(3, Math.min(60, 8 + level * 2), random);
+  const each = randomInteger(120, Math.min(1_800, 320 + level * 60), random);
+  const total = groups * each;
+  return makeQuestion(
+    "Soal cerita",
+    `Sebanyak ${formatNumber(total)} biji ditanam merata pada ${formatNumber(groups)} petak kebun. Setiap petak menerima berapa biji?`,
+    each,
+    `Bagi jumlah biji secara merata: ${formatNumber(total)} ÷ ${formatNumber(groups)} = ${formatNumber(each)}.`,
+    level,
+    random,
+  );
+};
+
+export function createRandomQuestion(level: number, random: Random = Math.random): Question {
+  const safeLevel = Math.max(1, Math.floor(level));
+  const operation = pick<Operation>(["add", "subtract", "multiply", "divide", "story"], random);
+
+  if (operation === "add") return createAddition(safeLevel, random);
+  if (operation === "subtract") return createSubtraction(safeLevel, random);
+  if (operation === "multiply") return createMultiplication(safeLevel, random);
+  if (operation === "divide") return createDivision(safeLevel, random);
+  return createStory(safeLevel, random);
+}
 
 export function formatNumber(value: number) {
   return new Intl.NumberFormat("id-ID").format(value);

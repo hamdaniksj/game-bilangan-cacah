@@ -146,8 +146,9 @@ export async function createGameScene(
   };
 
   const setClimbLevel = (level: number) => {
-    activeLevel = Math.max(1, Math.min(5, level));
-    const checkpoint = checkpointPositions[activeLevel - 1];
+    activeLevel = Math.max(1, Math.floor(level));
+    const checkpointIndex = (activeLevel - 1) % checkpointPositions.length;
+    const checkpoint = checkpointPositions[checkpointIndex];
     targetPosition = new Vector3(checkpoint.x - 0.58, checkpoint.y + 0.18, -0.55);
     refreshCheckpoints();
   };

@@ -7,3 +7,4 @@
 - Aset visual disimpan di Manus Storage dan didokumentasikan pada `ASSETS.md`.
 - Semua file CSS dan komponen baru harus membawa komentar pengingat filosofi desain yang relevan.
 - Pemeriksaan visual desktop menunjukkan maskot sempat terbalik; tekstur dibalik pada sumbu-V dan kini tampil tegak. Pada ponsel, kamera ortografis menggeser fokus ke batang pohon agar jalur panjat tidak hilang dari layar potret.
+- Pembaruan tak terbatas memakai generator operasi dan soal cerita secara acak. Skala angka meningkat mengikuti level, tetapi hasil tetap berada pada bilangan cacah hingga 100.000. Tangkapan layar ponsel memperlihatkan kartu statistik awalnya menutupi opsi; kartu dipindahkan ke bawah kartu soal pada breakpoint ponsel.

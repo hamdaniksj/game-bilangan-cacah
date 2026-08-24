@@ -1,5 +1,7 @@
 # Game Plan: Petualangan Bilangan Cacah
 
+> **Pembaruan permainan tak terbatas:** Soal kini dibuat secara acak untuk lima jenis materi. Level bertambah tanpa batas ketika jawaban benar, berkurang satu tingkat (minimum 1) ketika jawaban belum tepat, dan kesulitan angka meningkat secara bertahap sambil tetap membatasi hasil pada 100.000. Poin, kombo, dan hadiah buah menambah ritme permainan.
+
 ## Risk Tasks
 
 ### 1. Transisi jawaban dan level

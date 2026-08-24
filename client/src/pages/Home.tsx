@@ -6,19 +6,21 @@ import {
   ArrowUp,
   BookOpen,
   Check,
+  Flame,
+  Gem,
+  Infinity,
   Leaf,
   RotateCcw,
   Sparkles,
-  Trophy,
   X,
 } from "lucide-react";
 import GameCanvas from "@/components/GameCanvas";
-import { QUESTIONS, formatNumber, type Question } from "@/game/questions";
+import { createRandomQuestion, formatNumber, type Question } from "@/game/questions";
 
 const LOGO = "/manus-storage/tunas-logo_4ba7bd6e.png";
 const JOURNAL_ART = "/manus-storage/jurnal-matematika_56f48041.png";
 
-type GamePhase = "intro" | "ready" | "feedback" | "complete";
+type GamePhase = "intro" | "ready" | "feedback";
 
 function getDemoMode() {
   return new URLSearchParams(window.location.search).has("demo");
@@ -28,14 +30,15 @@ export default function Home() {
   const demo = useMemo(getDemoMode, []);
   const [phase, setPhase] = useState<GamePhase>(demo ? "ready" : "intro");
   const [level, setLevel] = useState(demo ? 3 : 1);
-  const [questionIndex, setQuestionIndex] = useState(demo ? 7 : 0);
+  const [question, setQuestion] = useState<Question>(() => createRandomQuestion(demo ? 3 : 1));
   const [correctCount, setCorrectCount] = useState(demo ? 2 : 0);
+  const [score, setScore] = useState(demo ? 325 : 0);
+  const [combo, setCombo] = useState(demo ? 2 : 0);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [lastAnswerCorrect, setLastAnswerCorrect] = useState<boolean | null>(null);
   const timerRef = useRef<number | null>(null);
-
-  const question: Question = QUESTIONS[questionIndex % QUESTIONS.length];
-  const nextLevel = Math.min(5, level + 1);
+  const canopy = Math.floor((level - 1) / 5) + 1;
+  const branch = ((level - 1) % 5) + 1;
 
   useEffect(() => {
     return () => {
@@ -47,14 +50,16 @@ export default function Home() {
     if (timerRef.current) window.clearTimeout(timerRef.current);
     setPhase("ready");
     setLevel(1);
-    setQuestionIndex(0);
+    setQuestion(createRandomQuestion(1));
     setCorrectCount(0);
+    setScore(0);
+    setCombo(0);
     setSelectedAnswer(null);
     setLastAnswerCorrect(null);
   };
 
-  const advanceQuestion = () => {
-    setQuestionIndex((value) => (value + 1) % QUESTIONS.length);
+  const advanceQuestion = (targetLevel: number) => {
+    setQuestion(createRandomQuestion(targetLevel));
     setSelectedAnswer(null);
     setLastAnswerCorrect(null);
     setPhase("ready");
@@ -69,24 +74,28 @@ export default function Home() {
     setPhase("feedback");
 
     if (isCorrect) {
+      const newLevel = level + 1;
+      const newCombo = combo + 1;
       setCorrectCount((count) => count + 1);
-      setLevel(nextLevel);
+      setScore((currentScore) => currentScore + 100 + combo * 25);
+      setCombo(newCombo);
+      setLevel(newLevel);
       timerRef.current = window.setTimeout(() => {
-        if (nextLevel === 5) {
-          setPhase("complete");
-        } else {
-          advanceQuestion();
-        }
+        advanceQuestion(newLevel);
       }, 1400);
       return;
     }
 
-    setLevel((current) => Math.max(1, current - 1));
-    timerRef.current = window.setTimeout(advanceQuestion, 1550);
+    const newLevel = Math.max(1, level - 1);
+    setCombo(0);
+    setLevel(newLevel);
+    timerRef.current = window.setTimeout(() => advanceQuestion(newLevel), 1550);
   };
 
   const feedbackTitle = lastAnswerCorrect
-    ? "Tepat! Kamu naik satu dahan."
+    ? combo + 1 >= 5 && (combo + 1) % 5 === 0
+      ? "Hebat! Kamu menemukan kanopi baru!"
+      : "Tepat! Kamu naik satu dahan."
     : "Belum tepat, mari coba soal berikutnya.";
 
   return (
@@ -103,9 +112,9 @@ export default function Home() {
               <h1>Petualangan Bilangan Cacah</h1>
             </div>
           </div>
-          <div className="header-badge" aria-label={`Level saat ini ${level} dari 5`}>
-            <Leaf size={16} strokeWidth={2.7} />
-            <span>Level {level}/5</span>
+          <div className="header-badge" aria-label={`Level saat ini ${level}, kanopi ${canopy}`}>
+            <Infinity size={16} strokeWidth={2.7} />
+            <span>Level {level}</span>
           </div>
         </header>
 
@@ -121,7 +130,7 @@ export default function Home() {
                 <p className="section-kicker">Misi penjelajah</p>
                 <h2>Naiklah hingga puncak pohon pengetahuan.</h2>
                 <p className="intro-copy">
-                  Jawab soal pilihan ganda tentang bilangan cacah. Jawaban benar membawamu satu dahan lebih tinggi. Jika belum tepat, kamu turun satu dahan dan dapat mencoba lagi pada soal baru.
+                  Setiap soal dibuat acak, jadi petualanganmu selalu berbeda. Jawaban benar membawamu naik tanpa batas; jika belum tepat, kamu turun satu dahan lalu mendapat tantangan baru.
                 </p>
                 <div className="mission-rules">
                   <div><ArrowUp size={18} /><span><strong>Benar</strong> · naik 1 level</span></div>
@@ -139,13 +148,18 @@ export default function Home() {
               <div className="question-content panel-content">
                 <div className="question-meta">
                   <span className="operation-chip"><BookOpen size={15} /> {question.kind}</span>
-                  <span className="question-counter">Pos {questionIndex + 1}</span>
+                  <span className="question-counter">{question.difficulty}</span>
                 </div>
                 <p className="section-kicker">Soal tantangan</p>
                 <h2 className={question.kind === "Soal cerita" ? "story-question" : "math-question"}>
                   {question.prompt}
                 </h2>
                 <p className="choose-prompt">Pilih jawaban yang paling tepat.</p>
+
+                <div className="playful-status" aria-label={`Kombo jawaban tepat ${combo}`}>
+                  <span><Flame size={16} fill="currentColor" /> Kombo {combo}</span>
+                  <span><Gem size={15} fill="currentColor" /> +{100 + combo * 25} poin bila benar</span>
+                </div>
 
                 <div className="answer-grid" role="group" aria-label="Pilihan jawaban">
                   {question.options.map((option, index) => {
@@ -183,21 +197,9 @@ export default function Home() {
                       <strong>{feedbackTitle}</strong>
                       <p>{question.explanation}</p>
                     </div>
+                    {lastAnswerCorrect && <div className="fruit-burst" aria-hidden="true"><i /><i /><i /></div>}
                   </div>
                 )}
-              </div>
-            )}
-
-            {phase === "complete" && (
-              <div className="complete-content panel-content">
-                <div className="trophy-medallion"><Trophy size={39} fill="currentColor" /></div>
-                <p className="section-kicker">Puncak tercapai</p>
-                <h2>Kamu telah menaklukkan pohon pengetahuan!</h2>
-                <p className="intro-copy">Kamu berhasil menjawab <strong>{correctCount} soal</strong> dengan tepat dalam perjalanan ini. Terus berlatih agar hitunganmu semakin lincah.</p>
-                <button className="primary-action" onClick={startGame}>
-                  <RotateCcw size={18} strokeWidth={2.6} />
-                  <span>Mulai petualangan baru</span>
-                </button>
               </div>
             )}
           </section>
@@ -208,22 +210,26 @@ export default function Home() {
               <strong>{correctCount}</strong>
               <span>buah pengetahuan</span>
             </div>
+            <div className="score-card">
+              <Sparkles size={16} />
+              <div><span>Poin jelajah</span><strong>{formatNumber(score)}</strong></div>
+            </div>
             <div className="trail-guide">
-              <span className="trail-label">Jalur panjat</span>
+              <span className="trail-label">Kanopi {canopy}</span>
               {[5, 4, 3, 2, 1].map((trailLevel) => (
-                <div key={trailLevel} className={`trail-step ${trailLevel <= level ? "reached" : ""} ${trailLevel === level ? "current" : ""}`}>
-                  <span>{trailLevel}</span>
+                <div key={trailLevel} className={`trail-step ${trailLevel <= branch ? "reached" : ""} ${trailLevel === branch ? "current" : ""}`}>
+                  <span>{trailLevel === 5 ? <Infinity size={14} /> : trailLevel}</span>
                   <i />
                 </div>
               ))}
-              <span className="trail-top">Puncak</span>
+              <span className="trail-top">Terus tumbuh</span>
             </div>
           </aside>
         </div>
 
         <footer className="game-footer">
-          <span><Leaf size={15} /> Satu jawaban tepat, satu dahan lebih tinggi.</span>
-          <span className="desktop-only">Bilangan cacah hingga 100.000</span>
+          <span><Leaf size={15} /> Setiap dahan menghadirkan soal acak baru.</span>
+          <span className="desktop-only">Level tak terbatas · Bilangan hingga 100.000</span>
         </footer>
       </section>
     </main>

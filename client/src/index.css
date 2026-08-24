@@ -200,6 +200,11 @@ button:focus-visible { outline: 3px solid rgba(245, 166, 35, 0.55); outline-offs
 .story-question { max-width: 425px; font-size: clamp(1.38rem, 2.5vw, 1.9rem) !important; line-height: 1.24 !important; }
 .choose-prompt { margin: 0 0 17px; color: #73826f; font-size: 0.77rem; font-weight: 800; }
 
+.playful-status { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; margin: -4px 0 14px; }
+.playful-status span { display: inline-flex; align-items: center; gap: 5px; padding: 5px 8px; border-radius: 999px; background: rgba(232, 245, 211, 0.8); color: #4d7d3d; font-size: 0.63rem; font-weight: 900; }
+.playful-status span:first-child { background: #fff0c8; color: #a85e0a; }
+.playful-status svg { color: #e88116; }
+
 .answer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .answer-option {
   display: flex;
@@ -228,12 +233,16 @@ button:focus-visible { outline: 3px solid rgba(245, 166, 35, 0.55); outline-offs
 .answer-option.is-wrong .option-letter { background: #e99b89; color: #fff; }
 .answer-option.is-muted { opacity: 0.46; }
 
-.feedback-box { display: flex; gap: 10px; margin-top: 16px; padding: 12px; border-radius: 16px 16px 20px 16px; animation: lift-in 230ms var(--ease-out) both; }
+.feedback-box { position: relative; display: flex; gap: 10px; margin-top: 16px; padding: 12px; overflow: hidden; border-radius: 16px 16px 20px 16px; animation: lift-in 230ms var(--ease-out) both; }
 .feedback-box.good { background: #e7f4db; color: #285728; }
 .feedback-box.try-again { background: #fff0e9; color: #9b4c3c; }
 .feedback-icon { display: grid; flex: 0 0 auto; place-items: center; width: 31px; height: 31px; border-radius: 50%; background: rgba(255, 255, 255, 0.65); }
 .feedback-box strong { display: block; margin: 1px 0 2px; font-size: 0.77rem; }
 .feedback-box p { margin: 0; font-size: 0.72rem; font-weight: 700; line-height: 1.45; }
+.fruit-burst { position: absolute; top: 1px; right: 9px; display: flex; gap: 4px; align-items: flex-end; pointer-events: none; }
+.fruit-burst i { display: block; width: 9px; height: 13px; border-radius: 50% 50% 45% 50%; background: var(--mango); box-shadow: 3px -4px 0 -2px #5a9944; animation: fruit-pop 580ms var(--ease-out) both; }
+.fruit-burst i:nth-child(2) { width: 12px; height: 16px; background: #e86e43; animation-delay: 70ms; }
+.fruit-burst i:nth-child(3) { width: 8px; height: 11px; background: #79a84b; animation-delay: 130ms; }
 
 .complete-content { justify-content: center; }
 .trophy-medallion { width: 74px; height: 74px; margin-bottom: 19px; border-radius: 50% 50% 42% 46%; animation: gentle-pop 620ms var(--ease-out) both; }
@@ -244,6 +253,11 @@ button:focus-visible { outline: 3px solid rgba(245, 166, 35, 0.55); outline-offs
 .summary-card p { margin: 0; color: #bfd6a1; font-size: 0.67rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.07em; }
 .summary-card strong { display: block; margin: 1px 0 -2px; color: #ffbf40; font-family: "Baloo 2", sans-serif; font-size: 2.15rem; line-height: 1; }
 .summary-card span { color: #e7efd3; font-size: 0.67rem; font-weight: 700; }
+
+.score-card { display: flex; width: 145px; align-items: center; gap: 9px; padding: 9px 12px; border: 1px solid rgba(255, 255, 255, 0.66); border-radius: 15px 18px 15px 19px; background: rgba(255, 248, 223, 0.83); box-shadow: 0 11px 20px rgba(30, 70, 36, 0.13); color: #315d2d; backdrop-filter: blur(8px); }
+.score-card > svg { flex: 0 0 auto; color: #df7c16; fill: rgba(245, 166, 35, 0.35); }
+.score-card span { display: block; color: #71846a; font-size: 0.57rem; font-weight: 900; letter-spacing: 0.06em; text-transform: uppercase; }
+.score-card strong { display: block; margin-top: -2px; color: #1e552d; font-family: "Baloo 2", sans-serif; font-size: 1.2rem; line-height: 1; }
 
 .trail-guide { position: relative; display: flex; width: 92px; flex-direction: column; align-items: center; gap: 5px; padding: 15px 0 12px; border-radius: 49px 49px 43px 43px; background: rgba(255, 250, 231, 0.66); box-shadow: 0 13px 28px rgba(30, 70, 36, 0.13); }
 .trail-guide::before { content: ""; position: absolute; z-index: -1; top: 51px; bottom: 31px; width: 3px; border-radius: 3px; background: #a7c884; }
@@ -259,12 +273,14 @@ button:focus-visible { outline: 3px solid rgba(245, 166, 35, 0.55); outline-offs
 
 @keyframes lift-in { from { transform: translateY(8px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
 @keyframes gentle-pop { from { transform: translateY(9px) rotate(-12deg) scale(0.95); opacity: 0; } to { transform: translateY(0) rotate(-5deg) scale(1); opacity: 1; } }
+@keyframes fruit-pop { from { transform: translateY(12px) rotate(-20deg); opacity: 0; } to { transform: translateY(0) rotate(8deg); opacity: 1; } }
 
 @media (max-width: 900px) {
   .game-interface { padding: 18px 20px 15px; }
   .screen-layout { grid-template-columns: minmax(300px, 1fr) 120px; gap: 16px; }
   .climb-summary { padding-right: 0; }
   .summary-card { width: 120px; }
+  .score-card { width: 120px; }
   .journal-panel, .panel-content { min-height: 493px; }
 }
 
@@ -276,10 +292,13 @@ button:focus-visible { outline: 3px solid rgba(245, 166, 35, 0.55); outline-offs
   .brand-lockup h1 { max-width: 210px; font-size: 1.08rem; }
   .header-badge { padding: 8px 10px; font-size: 0.67rem; }
   .screen-layout { display: block; margin: auto 0 0; }
-  .climb-summary { position: absolute; right: 14px; bottom: 18px; z-index: 3; align-items: flex-end; pointer-events: none; }
+  .climb-summary { position: relative; right: auto; bottom: auto; z-index: 3; display: flex; flex-direction: row; align-items: stretch; justify-content: flex-end; gap: 8px; margin: -40px 6px 10px auto; pointer-events: auto; }
   .summary-card { width: auto; min-width: 88px; padding: 8px 10px; border-radius: 14px; }
   .summary-card p, .summary-card span { font-size: 0.54rem; }
   .summary-card strong { font-size: 1.55rem; }
+  .score-card { width: auto; min-width: 105px; padding: 7px 9px; border-radius: 13px; }
+  .score-card span { font-size: 0.49rem; }
+  .score-card strong { font-size: 1rem; }
   .trail-guide { display: none; }
   .journal-panel { min-height: 0; margin: 16px 0 58px; border-radius: 23px 28px 26px 31px; }
   .panel-content { min-height: 0; padding: 28px 24px 28px 47px; }
@@ -293,6 +312,8 @@ button:focus-visible { outline: 3px solid rgba(245, 166, 35, 0.55); outline-offs
   .answer-grid { gap: 8px; }
   .answer-option { min-height: 53px; padding: 9px 10px; font-size: 0.91rem; }
   .option-letter { width: 25px; height: 25px; }
+  .playful-status { gap: 5px; margin-bottom: 11px; }
+  .playful-status span { font-size: 0.55rem; }
   .game-footer { margin-top: 0; font-size: 0.61rem; }
   .desktop-only { display: none !important; }
 }
