@@ -1,237 +1,303 @@
-// Kanopi Eksplorer: kartu jurnal hangat dan indikator pohon membuat kemajuan matematika terasa nyata.
-
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useState, type CSSProperties, type ReactNode } from "react";
 import {
-  ArrowDown,
-  ArrowUp,
+  ArrowLeft,
+  ArrowRight,
+  BadgeCheck,
   BookOpen,
   Check,
-  Flame,
-  Gem,
-  Infinity,
-  Leaf,
+  ChevronRight,
+  CircleHelp,
+  Compass,
+  Layers3,
+  Lightbulb,
+  ListChecks,
+  Minus,
+  Plus,
   RotateCcw,
+  Scale,
   Sparkles,
+  Target,
+  Trophy,
   X,
 } from "lucide-react";
-import GameCanvas from "@/components/GameCanvas";
-import { createRandomQuestion, formatNumber, type Question } from "@/game/questions";
+import { FRACTION_QUESTIONS, type Question, type QuestionKind } from "@/game/questions";
 
-const LOGO = "/manus-storage/tunas-logo_4ba7bd6e.png";
-const JOURNAL_ART = "/manus-storage/jurnal-matematika_56f48041.png";
+const TOTAL_QUESTIONS = FRACTION_QUESTIONS.length;
+const MILESTONES = [
+  { label: "Mulai", caption: "Kenali pecahan", index: 0 },
+  { label: "Tambah", caption: "Jumlahkan", index: 9 },
+  { label: "Kurang", caption: "Kurangkan", index: 19 },
+  { label: "Urut", caption: "Bandingkan", index: 34 },
+  { label: "Puncak", caption: "Selesaikan", index: 49 },
+];
 
-type GamePhase = "intro" | "ready" | "feedback";
+function renderMathText(text: string): ReactNode[] {
+  const parts: ReactNode[] = [];
+  const pattern = /(\d+)\s+(\d+)\/(\d+)|(\d+)\/(\d+)/g;
+  let cursor = 0;
+  let match: RegExpExecArray | null;
 
-function getDemoMode() {
-  return new URLSearchParams(window.location.search).has("demo");
+  while ((match = pattern.exec(text)) !== null) {
+    if (match.index > cursor) parts.push(text.slice(cursor, match.index));
+    const mixed = Boolean(match[1]);
+    parts.push(
+      <span className="fraction-token" key={`${match.index}-${match[0]}`}>
+        {mixed && <span className="fraction-whole">{match[1]}</span>}
+        <span className="fraction-stack" aria-label={match[0]}>
+          <span>{mixed ? match[2] : match[4]}</span>
+          <span>{mixed ? match[3] : match[5]}</span>
+        </span>
+      </span>,
+    );
+    cursor = pattern.lastIndex;
+  }
+
+  if (cursor < text.length) parts.push(text.slice(cursor));
+  return parts;
+}
+
+function kindIcon(kind: QuestionKind) {
+  if (kind === "Penjumlahan") return <Plus size={14} strokeWidth={3} />;
+  if (kind === "Pengurangan") return <Minus size={14} strokeWidth={3} />;
+  return <Scale size={14} strokeWidth={2.7} />;
+}
+
+function scoreMessage(score: number) {
+  if (score >= 45) return "Luar biasa! Kamu sudah siap menaklukkan pecahan yang lebih menantang.";
+  if (score >= 35) return "Hebat! Dasar pecahanmu kuat. Rapikan beberapa langkah hitung dan lanjutkan.";
+  if (score >= 25) return "Bagus, kamu sudah menemukan banyak pola. Coba ulangi untuk menambah ketepatan.";
+  return "Tidak apa-apa—setiap kesalahan adalah petunjuk. Baca pembahasan lalu coba lagi.";
+}
+
+function Brand() {
+  return (
+    <div className="brand-lockup">
+      <div className="brand-mark" aria-hidden="true">
+        <span>½</span>
+      </div>
+      <div>
+        <p className="eyebrow">Matematika kelas 5 SD</p>
+        <h1>Misi Pecahan</h1>
+      </div>
+    </div>
+  );
+}
+
+function Intro({ onStart }: { onStart: () => void }) {
+  return (
+    <main className="app-shell">
+      <header className="topbar">
+        <Brand />
+        <div className="header-tag"><Compass size={16} /> Petualangan 01</div>
+      </header>
+
+      <section className="intro-grid">
+        <div className="intro-copy">
+          <div className="title-kicker"><Sparkles size={16} /> Jurnal tantangan pecahan</div>
+          <h2>Naik satu dahan, kuasai satu pecahan.</h2>
+          <p className="lead-copy">
+            Jelajahi 50 soal pilihan ganda tentang penjumlahan, pengurangan, dan urutan pecahan biasa maupun pecahan campuran. Kerjakan pelan-pelan—setiap jawaban punya pembahasan singkat.
+          </p>
+          <div className="topic-pills" aria-label="Materi kuis">
+            <span><Plus size={14} /> Penjumlahan · 20</span>
+            <span><Minus size={14} /> Pengurangan · 15</span>
+            <span><Scale size={14} /> Urutan · 15</span>
+          </div>
+          <button type="button" className="primary-action" onClick={onStart}>
+            Mulai misi <ArrowRight size={19} strokeWidth={2.8} />
+          </button>
+          <p className="helper-note"><CircleHelp size={14} /> Tidak ada batas waktu. Fokus pada langkahnya.</p>
+        </div>
+
+        <div className="intro-art" aria-hidden="true">
+          <div className="art-orbit orbit-one" />
+          <div className="art-orbit orbit-two" />
+          <div className="fraction-card card-back"><span>3</span><i /><span>4</span></div>
+          <div className="fraction-card card-front"><span>1</span><i /><span>2</span></div>
+          <div className="art-leaf leaf-left">✦</div>
+          <div className="art-leaf leaf-right">✦</div>
+          <div className="art-caption"><BookOpen size={15} /> 50 soal · satu jalur belajar</div>
+        </div>
+      </section>
+
+      <section className="intro-stats" aria-label="Ringkasan kuis">
+        <div className="stat-card"><div className="stat-icon amber"><ListChecks size={18} /></div><div><strong>50</strong><span>soal pilihan ganda</span></div></div>
+        <div className="stat-card"><div className="stat-icon green"><Layers3 size={18} /></div><div><strong>2</strong><span>bentuk pecahan</span></div></div>
+        <div className="stat-card"><div className="stat-icon coral"><Lightbulb size={18} /></div><div><strong>∞</strong><span>kesempatan belajar</span></div></div>
+      </section>
+
+      <footer className="page-footer"><span>Setiap langkah kecil membuat pemahaman tumbuh.</span><span className="footer-mark">Pecahan · kelas 5</span></footer>
+    </main>
+  );
+}
+
+function ProgressRail({ questionIndex, score, answeredCount }: { questionIndex: number; score: number; answeredCount: number }) {
+  const progress = ((questionIndex + 1) / TOTAL_QUESTIONS) * 100;
+  const ringStyle = { "--ring-progress": `${progress * 3.6}deg` } as CSSProperties;
+
+  return (
+    <aside className="progress-rail" aria-label="Progres misi">
+      <div className="progress-card">
+        <div className="progress-card-heading">
+          <div><p className="eyebrow">Peta perjalanan</p><h3>Jalur pecahan</h3></div>
+          <Target size={21} />
+        </div>
+        <div className="progress-ring" style={ringStyle}>
+          <div className="ring-inner"><strong>{String(questionIndex + 1).padStart(2, "0")}</strong><span>/ {TOTAL_QUESTIONS}</span></div>
+        </div>
+        <p className="progress-caption">soal yang sedang dijelajahi</p>
+        <div className="progress-meter"><span style={{ width: `${progress}%` }} /></div>
+        <div className="progress-numbers"><span>{answeredCount} terjawab</span><strong>{score} tepat</strong></div>
+      </div>
+
+      <div className="milestone-card">
+        <p className="eyebrow">Lima dahan</p>
+        <div className="milestone-list">
+          {MILESTONES.map((milestone) => {
+            const reached = questionIndex >= milestone.index;
+            const current = questionIndex === milestone.index;
+            return (
+              <div className={`milestone ${reached ? "reached" : ""} ${current ? "current" : ""}`} key={milestone.label}>
+                <div className="milestone-dot">{reached ? <Check size={13} strokeWidth={3} /> : <span />}</div>
+                <div><strong>{milestone.label}</strong><span>{milestone.caption}</span></div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="tip-card"><Lightbulb size={17} /><p><strong>Tip cepat</strong>Samakan penyebut sebelum menjumlahkan atau mengurangkan pecahan.</p></div>
+    </aside>
+  );
+}
+
+function Quiz({ onFinish }: { onFinish: (answers: Record<string, string>) => void }) {
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const question: Question = FRACTION_QUESTIONS[currentIndex];
+  const answeredCount = Object.keys(answers).length;
+  const correctCount = useMemo(
+    () => Object.entries(answers).filter(([id, answer]) => FRACTION_QUESTIONS.find((item) => item.id === id)?.answer === answer).length,
+    [answers],
+  );
+
+  const chooseAnswer = (answer: string) => {
+    if (selectedAnswer !== null) return;
+    setSelectedAnswer(answer);
+    setAnswers((current) => ({ ...current, [question.id]: answer }));
+  };
+
+  const nextQuestion = () => {
+    if (selectedAnswer === null) return;
+    if (currentIndex === TOTAL_QUESTIONS - 1) {
+      onFinish({ ...answers });
+      return;
+    }
+    setCurrentIndex((current) => current + 1);
+    setSelectedAnswer(null);
+  };
+
+  const isCorrect = selectedAnswer === question.answer;
+
+  return (
+    <main className="app-shell quiz-shell">
+      <header className="topbar">
+        <Brand />
+        <div className="quiz-top-meta"><span className="desktop-only">Materi: pecahan biasa & campuran</span><span className="mini-divider" /><strong>{String(currentIndex + 1).padStart(2, "0")} / {TOTAL_QUESTIONS}</strong></div>
+      </header>
+
+      <div className="quiz-layout">
+        <section className="quiz-card" aria-live="polite">
+          <div className="quiz-card-topline">
+            <span className={`kind-chip kind-${question.kind === "Penjumlahan" ? "add" : question.kind === "Pengurangan" ? "subtract" : "order"}`}>
+              {kindIcon(question.kind)} {question.kind}
+            </span>
+            <span className="difficulty-label">{question.difficulty}</span>
+          </div>
+          <div className="question-number"><span>Soal</span><strong>{String(currentIndex + 1).padStart(2, "0")}</strong><i /></div>
+          <h2 className={question.kind === "Urutan pecahan" ? "order-prompt" : "math-prompt"}>{renderMathText(question.prompt)}</h2>
+          <p className="answer-instruction">Pilih satu jawaban yang paling tepat.</p>
+
+          <div className="answer-grid" role="radiogroup" aria-label="Pilihan jawaban">
+            {question.options.map((option, index) => {
+              const correct = option === question.answer;
+              const chosen = option === selectedAnswer;
+              const state = selectedAnswer === null ? "" : correct ? "answer-correct" : chosen ? "answer-wrong" : "answer-muted";
+              return (
+                <button
+                  type="button"
+                  className={`answer-option ${state}`}
+                  key={option}
+                  onClick={() => chooseAnswer(option)}
+                  disabled={selectedAnswer !== null}
+                  role="radio"
+                  aria-checked={chosen}
+                  aria-label={`Pilihan ${String.fromCharCode(65 + index)}: ${option}`}
+                >
+                  <span className="option-letter">{String.fromCharCode(65 + index)}</span>
+                  <span className="option-copy">{renderMathText(option)}</span>
+                  {selectedAnswer !== null && correct && <Check size={19} strokeWidth={3} />}
+                  {selectedAnswer !== null && chosen && !correct && <X size={19} strokeWidth={3} />}
+                </button>
+              );
+            })}
+          </div>
+
+          {selectedAnswer !== null ? (
+            <div className={`feedback-panel ${isCorrect ? "feedback-good" : "feedback-try"}`}>
+              <div className="feedback-icon">{isCorrect ? <BadgeCheck size={20} /> : <Lightbulb size={20} />}</div>
+              <div className="feedback-copy"><strong>{isCorrect ? "Tepat! Satu dahan lebih tinggi." : "Belum tepat—jadikan ini petunjuk."}</strong><p>{question.explanation}</p></div>
+            </div>
+          ) : (
+            <div className="quiet-hint"><CircleHelp size={16} /> Ingat: pecahan senilai punya nilai yang sama walau bentuknya berbeda.</div>
+          )}
+
+          <div className="quiz-actions">
+            <span className="question-footnote"><BookOpen size={15} /> Pembahasan muncul setelah memilih</span>
+            <button type="button" className="next-action" onClick={nextQuestion} disabled={selectedAnswer === null}>
+              {currentIndex === TOTAL_QUESTIONS - 1 ? "Lihat hasil" : "Lanjut soal"} <ChevronRight size={18} />
+            </button>
+          </div>
+        </section>
+
+        <ProgressRail questionIndex={currentIndex} score={correctCount} answeredCount={answeredCount} />
+      </div>
+      <footer className="page-footer quiz-footer"><span><Sparkles size={14} /> Jawab dengan teliti, bukan terburu-buru.</span><span className="footer-mark">Misi Pecahan · 50 tantangan</span></footer>
+    </main>
+  );
+}
+
+function Results({ answers, onRestart }: { answers: Record<string, string>; onRestart: () => void }) {
+  const score = FRACTION_QUESTIONS.reduce((total, question) => total + (answers[question.id] === question.answer ? 1 : 0), 0);
+  const percentage = Math.round((score / TOTAL_QUESTIONS) * 100);
+  const ringStyle = { "--ring-progress": `${percentage * 3.6}deg` } as CSSProperties;
+
+  return (
+    <main className="app-shell result-shell">
+      <header className="topbar"><Brand /><div className="header-tag"><Trophy size={16} /> Misi selesai</div></header>
+      <section className="result-card">
+        <div className="result-sparkle"><Sparkles size={20} /></div>
+        <p className="eyebrow">Catatan perjalananmu</p>
+        <h2>Selamat, kamu sampai di puncak.</h2>
+        <p className="result-copy">Kamu sudah menuntaskan seluruh 50 soal pecahan. Simpan langkah yang tepat, lalu gunakan yang keliru sebagai petunjuk berikutnya.</p>
+        <div className="result-score-row">
+          <div className="result-ring" style={ringStyle}><div className="ring-inner"><strong>{score}</strong><span>/ {TOTAL_QUESTIONS}</span></div></div>
+          <div className="result-summary"><span>Ketepatan</span><strong>{percentage}%</strong><p>{scoreMessage(score)}</p></div>
+        </div>
+        <div className="result-stats"><div><strong>{score}</strong><span>jawaban tepat</span></div><div><strong>{TOTAL_QUESTIONS - score}</strong><span>perlu diulang</span></div><div><strong>50</strong><span>soal selesai</span></div></div>
+        <button type="button" className="primary-action" onClick={onRestart}><RotateCcw size={18} /> Ulangi misi</button>
+      </section>
+      <footer className="page-footer"><span><Trophy size={14} /> Satu latihan selesai, satu langkah bertumbuh.</span><span className="footer-mark">Misi Pecahan · kelas 5</span></footer>
+    </main>
+  );
 }
 
 export default function Home() {
-  const demo = useMemo(getDemoMode, []);
-  const [phase, setPhase] = useState<GamePhase>(demo ? "ready" : "intro");
-  const [level, setLevel] = useState(demo ? 3 : 1);
-  const [question, setQuestion] = useState<Question>(() => createRandomQuestion(demo ? 3 : 1));
-  const [correctCount, setCorrectCount] = useState(demo ? 2 : 0);
-  const [score, setScore] = useState(demo ? 325 : 0);
-  const [combo, setCombo] = useState(demo ? 2 : 0);
-  const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
-  const [lastAnswerCorrect, setLastAnswerCorrect] = useState<boolean | null>(null);
-  const timerRef = useRef<number | null>(null);
-  const canopy = Math.floor((level - 1) / 5) + 1;
-  const branch = ((level - 1) % 5) + 1;
+  const [status, setStatus] = useState<"intro" | "quiz" | "results">("intro");
+  const [answers, setAnswers] = useState<Record<string, string>>({});
 
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) window.clearTimeout(timerRef.current);
-    };
-  }, []);
-
-  const startGame = () => {
-    if (timerRef.current) window.clearTimeout(timerRef.current);
-    setPhase("ready");
-    setLevel(1);
-    setQuestion(createRandomQuestion(1));
-    setCorrectCount(0);
-    setScore(0);
-    setCombo(0);
-    setSelectedAnswer(null);
-    setLastAnswerCorrect(null);
-  };
-
-  const advanceQuestion = (targetLevel: number) => {
-    setQuestion(createRandomQuestion(targetLevel));
-    setSelectedAnswer(null);
-    setLastAnswerCorrect(null);
-    setPhase("ready");
-  };
-
-  const chooseAnswer = (value: number) => {
-    if (phase !== "ready") return;
-
-    const isCorrect = value === question.answer;
-    setSelectedAnswer(value);
-    setLastAnswerCorrect(isCorrect);
-    setPhase("feedback");
-
-    if (isCorrect) {
-      const newLevel = level + 1;
-      const newCombo = combo + 1;
-      setCorrectCount((count) => count + 1);
-      setScore((currentScore) => currentScore + 100 + combo * 25);
-      setCombo(newCombo);
-      setLevel(newLevel);
-      timerRef.current = window.setTimeout(() => {
-        advanceQuestion(newLevel);
-      }, 1400);
-      return;
-    }
-
-    const newLevel = Math.max(1, level - 1);
-    setCombo(0);
-    setLevel(newLevel);
-    timerRef.current = window.setTimeout(() => advanceQuestion(newLevel), 1550);
-  };
-
-  const feedbackTitle = lastAnswerCorrect
-    ? combo + 1 >= 5 && (combo + 1) % 5 === 0
-      ? "Hebat! Kamu menemukan kanopi baru!"
-      : "Tepat! Kamu naik satu dahan."
-    : "Belum tepat, mari coba soal berikutnya.";
-
-  return (
-    <main className="game-shell">
-      <GameCanvas level={level} />
-
-      <div className="forest-tint" aria-hidden="true" />
-      <section className="game-interface" aria-label="Permainan Petualangan Bilangan Cacah">
-        <header className="game-header">
-          <div className="brand-lockup">
-            <img src={LOGO} alt="Logo tunas Petualangan Bilangan Cacah" className="brand-logo" />
-            <div>
-              <p className="eyebrow">Kelas 5 SD · bilangan sampai 100.000</p>
-              <h1>Petualangan Bilangan Cacah</h1>
-            </div>
-          </div>
-          <div className="header-badge" aria-label={`Level saat ini ${level}, kanopi ${canopy}`}>
-            <Infinity size={16} strokeWidth={2.7} />
-            <span>Level {level}</span>
-          </div>
-        </header>
-
-        <div className="screen-layout">
-          <section className="journal-panel" aria-live="polite">
-            <div className="journal-art-wrap" aria-hidden="true">
-              <img src={JOURNAL_ART} alt="" className="journal-art" />
-            </div>
-
-            {phase === "intro" && (
-              <div className="intro-content panel-content">
-                <div className="mission-mark"><Sparkles size={24} /></div>
-                <p className="section-kicker">Misi penjelajah</p>
-                <h2>Naiklah hingga puncak pohon pengetahuan.</h2>
-                <p className="intro-copy">
-                  Setiap soal dibuat acak, jadi petualanganmu selalu berbeda. Jawaban benar membawamu naik tanpa batas; jika belum tepat, kamu turun satu dahan lalu mendapat tantangan baru.
-                </p>
-                <div className="mission-rules">
-                  <div><ArrowUp size={18} /><span><strong>Benar</strong> · naik 1 level</span></div>
-                  <div><ArrowDown size={18} /><span><strong>Belum tepat</strong> · turun 1 level</span></div>
-                </div>
-                <button className="primary-action" onClick={startGame}>
-                  <span>Mulai petualangan</span>
-                  <ArrowUp size={19} strokeWidth={2.8} />
-                </button>
-                <p className="tiny-note">Materi: penjumlahan, pengurangan, perkalian, pembagian, dan soal cerita.</p>
-              </div>
-            )}
-
-            {(phase === "ready" || phase === "feedback") && (
-              <div className="question-content panel-content">
-                <div className="question-meta">
-                  <span className="operation-chip"><BookOpen size={15} /> {question.kind}</span>
-                  <span className="question-counter">{question.difficulty}</span>
-                </div>
-                <p className="section-kicker">Soal tantangan</p>
-                <h2 className={question.kind === "Soal cerita" ? "story-question" : "math-question"}>
-                  {question.prompt}
-                </h2>
-                <p className="choose-prompt">Pilih jawaban yang paling tepat.</p>
-
-                <div className="playful-status" aria-label={`Kombo jawaban tepat ${combo}`}>
-                  <span><Flame size={16} fill="currentColor" /> Kombo {combo}</span>
-                  <span><Gem size={15} fill="currentColor" /> +{100 + combo * 25} poin bila benar</span>
-                </div>
-
-                <div className="answer-grid" role="group" aria-label="Pilihan jawaban">
-                  {question.options.map((option, index) => {
-                    const optionState =
-                      phase === "feedback"
-                        ? option === question.answer
-                          ? "is-correct"
-                          : option === selectedAnswer
-                            ? "is-wrong"
-                            : "is-muted"
-                        : "";
-
-                    return (
-                      <button
-                        type="button"
-                        key={option}
-                        className={`answer-option ${optionState}`}
-                        onClick={() => chooseAnswer(option)}
-                        disabled={phase === "feedback"}
-                        aria-label={`Pilihan ${String.fromCharCode(65 + index)}, ${formatNumber(option)}`}
-                      >
-                        <span className="option-letter">{String.fromCharCode(65 + index)}</span>
-                        <span>{formatNumber(option)}</span>
-                        {phase === "feedback" && option === question.answer && <Check size={19} strokeWidth={3} />}
-                        {phase === "feedback" && option === selectedAnswer && option !== question.answer && <X size={19} strokeWidth={3} />}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {phase === "feedback" && (
-                  <div className={`feedback-box ${lastAnswerCorrect ? "good" : "try-again"}`}>
-                    <div className="feedback-icon">{lastAnswerCorrect ? <Check size={19} /> : <Leaf size={19} />}</div>
-                    <div>
-                      <strong>{feedbackTitle}</strong>
-                      <p>{question.explanation}</p>
-                    </div>
-                    {lastAnswerCorrect && <div className="fruit-burst" aria-hidden="true"><i /><i /><i /></div>}
-                  </div>
-                )}
-              </div>
-            )}
-          </section>
-
-          <aside className="climb-summary" aria-label="Ringkasan perjalanan">
-            <div className="summary-card">
-              <p>Jawaban tepat</p>
-              <strong>{correctCount}</strong>
-              <span>buah pengetahuan</span>
-            </div>
-            <div className="score-card">
-              <Sparkles size={16} />
-              <div><span>Poin jelajah</span><strong>{formatNumber(score)}</strong></div>
-            </div>
-            <div className="trail-guide">
-              <span className="trail-label">Kanopi {canopy}</span>
-              {[5, 4, 3, 2, 1].map((trailLevel) => (
-                <div key={trailLevel} className={`trail-step ${trailLevel <= branch ? "reached" : ""} ${trailLevel === branch ? "current" : ""}`}>
-                  <span>{trailLevel === 5 ? <Infinity size={14} /> : trailLevel}</span>
-                  <i />
-                </div>
-              ))}
-              <span className="trail-top">Terus tumbuh</span>
-            </div>
-          </aside>
-        </div>
-
-        <footer className="game-footer">
-          <span><Leaf size={15} /> Setiap dahan menghadirkan soal acak baru.</span>
-          <span className="desktop-only">Level tak terbatas · Bilangan hingga 100.000</span>
-        </footer>
-      </section>
-    </main>
-  );
+  if (status === "intro") return <Intro onStart={() => setStatus("quiz")} />;
+  if (status === "results") return <Results answers={answers} onRestart={() => { setAnswers({}); setStatus("intro"); }} />;
+  return <Quiz onFinish={(finalAnswers) => { setAnswers(finalAnswers); setStatus("results"); }} />;
 }
